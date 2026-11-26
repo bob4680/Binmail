@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BinMail UK — Junk Mail Wall of Shame</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Space Grotesk for bold eco-activist headings & Inter for clean readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            charcoal: {
+              950: '#0D110F',
+              900: '#141916',
+              800: '#1E2622',
+              700: '#2A352F',
+            },
+            forest: {
+              900: '#132A1C',
+              700: '#1F472F',
+              500: '#2E6F40',
+              400: '#4ADE80',
+            },
+            amber: {
+              500: '#F59E0B',
+              400: '#FBBF24',
+            },
+            crimson: {
+              600: '#DC2626',
+              500: '#EF4444',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar & smooth transitions */
+    body {
+      background-color: #0D110F;
+      color: #F3F4F6;
+      overflow-x: hidden;
+    }
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    /* Custom subtle grid texture for activist poster vibe */
+    .bg-grid-pattern {
+      background-image: radial-gradient(rgba(74, 222, 128, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    /* Hide scrollbar for horizontal category pills while allowing scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-charcoal-950 text-gray-100 min-h-screen flex flex-col antialiased selection:bg-amber-500 selection:text-charcoal-950">
+
+  <!-- Toast Notification Banner (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+    <div id="toast-content" class="bg-charcoal-800 border-l-4 border-amber-500 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+      <span id="toast-icon" class="text-xl">🗑️</span>
+      <p id="toast-message" class="text-sm font-medium"></p>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-charcoal-950/90 backdrop-blur-md border-b border-charcoal-800">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-crimson-600 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
+          <svg class="w-6 h-6 text-charcoal-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-display font-bold text-xl tracking-tight text-white leading-none">BinMail</h1>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-forest-900 text-forest-400 border border-forest-700">UK</span>
+          </div>
+          <p class="text-[11px] text-gray-400 leading-tight mt-0.5">Name & Shame Unwanted Flyers</p>
+        </div>
+      </div>
+
+      <!-- Header Action Buttons -->
+      <div class="flex items-center gap-2">
+        <button onclick="openOptOutModal()" class="px-3 py-2 rounded-xl bg-charcoal-800 hover:bg-charcoal-700 text-forest-400 border border-charcoal-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 active:scale-95">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+          </svg>
+          <span>Stop Junk Mail</span>
+        </button>
+
+        <button onclick="scrollToReport()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-charcoal-950 font-bold text-xs sm:text-sm transition shadow-lg shadow-amber-500/20 flex items-center gap-1.5 active:scale-95">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Report Flyer</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Impact Banner -->
+  <section class="bg-grid-pattern border-b border-charcoal-800/80 py-6 sm:py-8 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-crimson-600/15 border border-crimson-500/30 text-crimson-400 text-xs font-semibold mb-3">
+            <span class="w-2 h-2 rounded-full bg-crimson-500 animate-pulse"></span>
+            <span>Stop Cutting Down Trees For Doormat Litter</span>
+          </div>
+          <h2 class="font-display font-bold text-2xl sm:text-4xl text-white tracking-tight leading-tight">
+            Snap the junk mail. <span class="text-amber-400">Shame the sender.</span>
+          </h2>
+          <p class="text-gray-300 text-sm sm:text-base mt-2 leading-relaxed">
+            Every year, billions of unaddressed flyers go straight from UK letterboxes into the bin. Upload photos of repeat offenders to expose corporate paper waste.
+          </p>
+        </div>
+
+        <!-- Live Waste Counters -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-4 shrink-0">
+          <div class="bg-charcoal-900 border border-charcoal-800 p-3 sm:p-4 rounded-2xl text-center">
+            <p id="stat-total-reports" class="font-display font-bold text-xl sm:text-3xl text-amber-400">0</p>
+            <p class="text-[11px] sm:text-xs text-gray-400 mt-1">Flyers Shamed</p>
+          </div>
+          <div class="bg-charcoal-900 border border-charcoal-800 p-3 sm:p-4 rounded-2xl text-center">
+            <p id="stat-paper-wasted" class="font-display font-bold text-xl sm:text-3xl text-crimson-500">0 kg</p>
+            <p class="text-[11px] sm:text-xs text-gray-400 mt-1">Est. Pulp Waste</p>
+          </div>
+          <div class="bg-charcoal-900 border border-charcoal-800 p-3 sm:p-4 rounded-2xl text-center">
+            <p id="stat-companies" class="font-display font-bold text-xl sm:text-3xl text-forest-400">0</p>
+            <p class="text-[11px] sm:text-xs text-gray-400 mt-1">Offenders Listed</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Grid -->
+  <main class="max-w-6xl mx-auto w-full px-4 py-6 sm:py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+
+    <!-- LEFT / TOP COLUMN: Report Form & Top Offenders Leaderboard -->
+    <div class="lg:col-span-5 space-y-6">
+
+      <!-- Report Junk Mail Card -->
+      <section id="report-section" class="bg-charcoal-900 border border-charcoal-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">📸</span>
+            <h3 class="font-display font-bold text-lg sm:text-xl text-white">Report Junk Mail</h3>
+          </div>
+          <span class="text-xs text-gray-400 bg-charcoal-800 px-2.5 py-1 rounded-lg">Takes 15 secs</span>
+        </div>
+
+        <form id="report-form" class="space-y-4">
+          <!-- Photo Upload / Capture Box -->
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
+              1. Photo of the Flyer *
+            </label>
+            
+            <div id="upload-dropzone" class="relative border-2 border-dashed border-charcoal-700 hover:border-amber-500/70 rounded-2xl p-4 text-center transition cursor-pointer bg-charcoal-950/60">
+              <input type="file" id="flyer-photo-input" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" aria-label="Upload junk mail photo">
+              
+              <!-- Default Prompt -->
+              <div id="upload-placeholder" class="py-3 flex flex-col items-center">
+                <div class="w-12 h-12 rounded-full bg-charcoal-800 flex items-center justify-center text-amber-400 mb-2">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                </div>
+                <p class="text-sm font-semibold text-white">Tap to Snap or Upload Photo</p>
+                <p class="text-xs text-gray-400 mt-0.5">Auto-compressed for instant posting</p>
+              </div>
+
+              <!-- Image Preview State -->
+              <div id="upload-preview-wrapper" class="hidden relative">
+                <img id="upload-preview-img" src="" alt="Flyer preview" class="w-full max-h-52 object-cover rounded-xl border border-charcoal-700">
+                <button type="button" onclick="clearSelectedImage(event)" class="relative z-20 mt-2 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-crimson-600 text-white text-xs font-semibold hover:bg-crimson-500 transition">
+                  ✕ Remove Photo
+                </button>
+              </div>
+            </div>
+
+            <!-- Sample Flyer Quick-Fill for Users Testing Without Camera -->
+            <div class="mt-2 flex items-center justify-between text-xs">
+              <span class="text-gray-500">No photo handy?</span>
+              <button type="button" onclick="useSampleFlyer()" class="text-amber-400 hover:text-amber-300 font-medium underline underline-offset-2">
+                Use sample glossy takeaway leaflet
+              </button>
+            </div>
+          </div>
+
+          <!-- Offending Company Name -->
+          <div>
+            <label for="company-name" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
+              2. Offending Company Name *
+            </label>
+            <input type="text" id="company-name" list="company-suggestions" required placeholder="e.g. Domino's Pizza, Foxtons, CGE Yorkshire..." class="w-full px-3.5 py-2.5 rounded-xl bg-charcoal-950 border border-charcoal-700 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-amber-500 transition">
+            <datalist id="company-suggestions"></datalist>
+          </div>
+
+          <!-- Category & Outcode Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="flyer-category" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
+                3. Category *
+              </label>
+              <select id="flyer-category" class="w-full px-3 py-2.5 rounded-xl bg-charcoal-950 border border-charcoal-700 text-white text-sm focus:outline-none focus:border-amber-500 transition">
+                <option value="Takeaways & Food">🍕 Takeaways & Food</option>
+                <option value="Trades & Home Improvement">🔧 Trades & Home Improvement</option>
+                <option value="Estate Agents">🏠 Estate Agents</option>
+                <option value="Events & Shows">🎭 Events & Shows</option>
+                <option value="Retail & Catalogues">🛍️ Retail & Catalogues</option>
+                <option value="Charities & Other">📦 Charities & Other</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="postcode-area" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
+                4. Outcode / Area
+              </label>
+              <input type="text" id="postcode-area" maxlength="12" placeholder="e.g. YO61, SW1, M14" class="w-full px-3.5 py-2.5 rounded-xl bg-charcoal-950 border border-charcoal-700 text-white placeholder-gray-500 text-sm uppercase focus:outline-none focus:border-amber-500 transition">
+            </div>
+          </div>
+
+          <!-- Shame Note -->
+          <div>
+            <label for="shame-note" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
+              5. Shame Note *
+            </label>
+            <textarea id="shame-note" rows="2" maxlength="180" required placeholder="e.g. Third thick glossy booklet from them this month. Straight in the recycling bin!" class="w-full px-3.5 py-2.5 rounded-xl bg-charcoal-950 border border-charcoal-700 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-amber-500 transition resize-none"></textarea>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-charcoal-950 font-display font-bold text-base shadow-lg shadow-amber-500/20 transition transform active:scale-[0.99] flex items-center justify-center gap-2">
+            <span>🚨 Post to Wall of Shame</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Top Offenders Leaderboard -->
+      <section class="bg-charcoal-900 border border-charcoal-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🏆</span>
+              <h3 class="font-display font-bold text-lg sm:text-xl text-white">Worst Offenders</h3>
+            </div>
+            <p class="text-xs text-gray-400 mt-0.5">Ranked by Shame Score (reports + community "Me Too" bins)</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-crimson-600/20 text-crimson-400 border border-crimson-500/30 text-xs font-bold">
+            TOP 5
+          </span>
+        </div>
+
+        <div id="leaderboard-list" class="space-y-2.5">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+
+    </div>
+
+    <!-- RIGHT / BOTTOM COLUMN: Filterable Live Wall of Shame Feed -->
+    <div class="lg:col-span-7 space-y-5">
+      
+      <!-- Search & Category Filter Bar -->
+      <div class="bg-charcoal-900 border border-charcoal-800 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🔥</span>
+            <h2 class="font-display font-bold text-xl text-white">Live Wall of Shame</h2>
+          </div>
+
+          <!-- Search Input -->
+          <div class="relative w-full sm:w-64">
+            <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input type="text" id="search-input" placeholder="Search company or postcode..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-charcoal-950 border border-charcoal-700 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 transition">
+          </div>
+        </div>
+
+        <!-- Horizontal Category Filter Pills -->
+        <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button data-category="ALL" class="filter-pill active px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 text-charcoal-950 whitespace-nowrap transition">
+            All Flyers
+          </button>
+          <button data-category="Takeaways & Food" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-charcoal-800 text-gray-300 hover:bg-charcoal-700 whitespace-nowrap transition">
+            🍕 Takeaways
+          </button>
+          <button data-category="Trades & Home Improvement" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-charcoal-800 text-gray-300 hover:bg-charcoal-700 whitespace-nowrap transition">
+            🔧 Trades & Solar
+          </button>
+          <button data-category="Estate Agents" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-charcoal-800 text-gray-300 hover:bg-charcoal-700 whitespace-nowrap transition">
+            🏠 Estate Agents
+          </button>
+          <button data-category="Events & Shows" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-charcoal-800 text-gray-300 hover:bg-charcoal-700 whitespace-nowrap transition">
+            🎭 Events
+          </button>
+          <button data-category="Retail & Catalogues" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-charcoal-800 text-gray-300 hover:bg-charcoal-700 whitespace-nowrap transition">
+            🛍️ Retail
+          </button>
+          <button data-category="Charities & Other" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-charcoal-800 text-gray-300 hover:bg-charcoal-700 whitespace-nowrap transition">
+            📦 Other
+          </button>
+        </div>
+      </div>
+
+      <!-- Feed Cards Container -->
+      <div id="shame-feed" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="empty-feed-state" class="hidden bg-charcoal-900 border border-charcoal-800 rounded-2xl p-8 text-center">
+        <p class="text-3xl mb-2">🌲</p>
+        <h3 class="font-display font-bold text-lg text-white">No matching junk mail found</h3>
+        <p class="text-sm text-gray-400 mt-1">Try clearing your search filter or be the first to shame that company!</p>
+        <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-charcoal-800 hover:bg-charcoal-700 text-amber-400 text-xs font-semibold transition">
+          Reset Filters
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-charcoal-800 bg-charcoal-950 py-6 px-4 mt-8">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-400">
+      <div class="flex items-center gap-2">
+        <span class="text-forest-400 font-bold">BinMail UK</span>
+        <span>•</span>
+        <span>Built to fight unnecessary paper pulp & deforestation.</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button onclick="openOptOutModal()" class="text-amber-400 hover:underline">UK Opt-Out Guide</button>
+        <button onclick="resetDemoData()" class="text-gray-500 hover:text-gray-300">Reset Demo Feed</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- STOP JUNK MAIL UK MODAL -->
+  <div id="optout-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="bg-charcoal-900 border border-charcoal-700 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="sticky top-0 bg-charcoal-900 border-b border-charcoal-800 px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🛑</span>
+          <h3 class="font-display font-bold text-lg text-white">How to Stop UK Junk Mail</h3>
+        </div>
+        <button onclick="closeOptOutModal()" class="w-8 h-8 rounded-lg bg-charcoal-800 hover:bg-charcoal-700 text-gray-300 flex items-center justify-center font-bold">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-sm text-gray-300">
+        <p class="text-gray-400 leading-relaxed">
+          Recycling still wastes water, energy, and bleached tree pulp. Cut off junk mail at the source using these three free UK opt-out schemes:
+        </p>
+
+        <!-- Step 1 -->
+        <div class="bg-charcoal-950 border border-charcoal-800 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-1">
+            <h4 class="font-bold text-white">1. Royal Mail Door-to-Door Opt-Out</h4>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-forest-900 text-forest-400 font-semibold">Unaddressed Mail</span>
+          </div>
+          <p class="text-xs text-gray-400 leading-relaxed mb-2.5">
+            Stops your postie from delivering unaddressed leaflets, takeaway menus, and local magazines for 2 years.
+          </p>
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="https://personal.help.royalmail.com/app/answers/detail/a_id/293/~/how-do-i-opt-out-of-receiving-any-leaflets-or-unaddressed-promotional-material%3F" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-amber-500 text-charcoal-950 font-bold text-xs hover:bg-amber-400 transition">
+              Royal Mail Opt-Out Form ↗
+            </a>
+            <button onclick="copyText('optout@royalmail.com', 'Copied optout@royalmail.com')" class="px-3 py-1.5 rounded-lg bg-charcoal-800 hover:bg-charcoal-700 text-gray-200 text-xs font-medium transition">
+              Copy Email: optout@royalmail.com
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="bg-charcoal-950 border border-charcoal-800 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-1">
+            <h4 class="font-bold text-white">2. Mailing Preference Service (MPS)</h4>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 font-semibold">Addressed Mail</span>
+          </div>
+          <p class="text-xs text-gray-400 leading-relaxed mb-2.5">
+            Official free register to remove your name and address from UK direct marketing lists.
+          </p>
+          <a href="https://www.mpsonline.org.uk/" target="_blank" rel="noopener noreferrer" class="inline-block px-3 py-1.5 rounded-lg bg-charcoal-800 hover:bg-charcoal-700 text-amber-400 font-semibold text-xs transition">
+            Register at mpsonline.org.uk ↗
+          </a>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="bg-charcoal-950 border border-charcoal-800 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-1">
+            <h4 class="font-bold text-white">3. DMA "Your Choice" & Door Sticker</h4>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-crimson-500/20 text-crimson-400 font-semibold">Private Distributors</span>
+          </div>
+          <p class="text-xs text-gray-400 leading-relaxed mb-2.5">
+            Stops independent leaflet droppers and private distribution firms. Pair with a clear letterbox sign.
+          </p>
+          <button onclick="copyText('yourchoice@dma.org.uk', 'Copied yourchoice@dma.org.uk')" class="px-3 py-1.5 rounded-lg bg-charcoal-800 hover:bg-charcoal-700 text-gray-200 text-xs font-medium transition">
+            Copy Email: yourchoice@dma.org.uk
+          </button>
+        </div>
+      </div>
+
+      <div class="border-t border-charcoal-800 px-5 py-3 bg-charcoal-950 flex justify-end">
+        <button onclick="closeOptOutModal()" class="px-4 py-2 rounded-xl bg-amber-500 text-charcoal-950 font-bold text-xs hover:bg-amber-400 transition">
+          Got It
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL IMAGE LIGHTBOX MODAL -->
+  <div id="image-modal" onclick="closeImageModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/90 backdrop-blur-sm cursor-zoom-out">
+    <div class="max-w-2xl w-full relative" onclick="event.stopPropagation()">
+      <button onclick="closeImageModal()" class="absolute -top-10 right-0 text-white hover:text-amber-400 text-sm font-bold flex items-center gap-1">
+        <span>Close</span> ✕
+      </button>
+      <img id="lightbox-img" src="" alt="Full flyer view" class="w-full max-h-[80vh] object-contain rounded-2xl border border-charcoal-700 bg-charcoal-900">
+      <p id="lightbox-caption" class="text-center text-sm text-gray-300 mt-3 font-medium"></p>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA & STATE MANAGEMENT
+    // =========================================================================
+    const STORAGE_KEY = 'binmail_uk_entries_v1';
+    const UPVOTED_KEY = 'binmail_uk_upvoted_v1';
+
+    // Generate clean, high-contrast vector flyer mockups as Data URIs for pre-populated realistic entries
+    function createFlyerArtwork(bgHex, accentHex, badgeText, headline, subline, footerText) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="600" height="420" viewBox="0 0 600 420">
+          <rect width="600" height="420" fill="${bgHex}"/>
+          <rect x="24" y="24" width="552" height="372" rx="16" fill="#ffffff" fill-opacity="0.06" stroke="${accentHex}" stroke-width="3"/>
+          <rect x="44" y="44" width="210" height="34" rx="8" fill="${accentHex}"/>
+          <text x="149" y="66" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#111111" text-anchor="middle">${badgeText}</text>
+          <text x="44" y="135" font-family="Arial, sans-serif" font-size="34" font-weight="900" fill="#ffffff">${headline}</text>
+          <text x="44" y="180" font-family="Arial, sans-serif" font-size="20" font-weight="600" fill="${accentHex}">${subline}</text>
+          <line x1="44" y1="215" x2="556" y2="215" stroke="#ffffff" stroke-opacity="0.2" stroke-width="2"/>
+          <rect x="44" y="240" width="240" height="75" rx="10" fill="#ffffff" fill-opacity="0.1"/>
+          <text x="60" y="272" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#ffffff">UNADDRESSED DROP</text>
+          <text x="60" y="296" font-family="Arial, sans-serif" font-size="13" fill="#dddddd">Heavy Glossy Coated Stock</text>
+          <rect x="304" y="240" width="252" height="75" rx="10" fill="${accentHex}" fill-opacity="0.2" stroke="${accentHex}" stroke-width="1.5"/>
+          <text x="320" y="272" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="${accentHex}">STRAIGHT TO BIN</text>
+          <text x="320" y="296" font-family="Arial, sans-serif" font-size="13" fill="#ffffff">Zero Consent Requested</text>
+          <text x="44" y="365" font-family="Arial, sans-serif" font-size="14" fill="#cccccc">${footerText}</text>
+        </svg>
+      `.trim();
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    // Realistic initial UK entries
+    const INITIAL_ENTRIES = [
+      {
+        id: 'seed-1',
+        company: 'CGE Yorkshire Renewables',
+        category: 'Trades & Home Improvement',
+        area: 'YO61',
+        comment: 'Thick glossy booklet stuffed inside a local parish magazine. Ironic that a "green energy" firm prints thousands of unsolicited paper flyers.',
+        image: createFlyerArtwork('#1B263B', '#4ADE80', 'SOLAR & HEAT PUMPS', 'SAVE ON ENERGY BILLS', 'Thick Glossy Local Directory Insert', 'Spotted in Thirsk & Easingwold • Est. 45g paper'),
+        upvotes: 34,
+        weightGrams: 45,
+        timestamp: Date.now() - 1000 * 60 * 60 * 3
+      },
+      {
+        id: 'seed-2',
+        company: 'Shen Yun Performing Arts',
+        category: 'Events & Shows',
+        area: 'M14',
+        comment: 'Huge A4 card leaflet delivered every single winter without fail. Heavy coated paper that cannot even be composted.',
+        image: createFlyerArtwork('#5C3A00', '#FBBF24', 'TOURING SHOW FLYER', 'TICKETS SELL OUT FAST', 'Oversized Heavy Gloss Cardstock', 'Delivered across Salford, London & Brighton • Est. 38g'),
+        upvotes: 52,
+        weightGrams: 38,
+        timestamp: Date.now() - 1000 * 60 * 60 * 8
+      },
+      {
+        id: 'seed-3',
+        company: 'Foxtons Estate Agents',
+        category: 'Estate Agents',
+        area: 'SW11',
+        comment: 'Ignored my "No Junk Mail" sticker completely. Fourth "We have buyers on your street!" card this month.',
+        image: createFlyerArtwork('#0D2B1D', '#34D399', 'ESTATE AGENT CARD', 'SELL YOUR HOME FAST', 'We Have Buyers Waiting In Your Street!', 'Repeatedly posted despite No Junk Mail sign • Est. 22g'),
+        upvotes: 67,
+        weightGrams: 22,
+        timestamp: Date.now() - 1000 * 60 * 60 * 19
+      },
+      {
+        id: 'seed-4',
+        company: "Domino's Pizza",
+        category: 'Takeaways & Food',
+        area: 'LS6',
+        comment: 'Weekly multi-page menu drop. Everyone orders on the app anyway—why are they still printing millions of paper menus?',
+        image: createFlyerArtwork('#1E293B', '#EF4444', 'TAKEAWAY MENU DROP', 'TWO FOR TUESDAY DEAL', '8-Page Folded Glossy Menu', 'Weekly student area carpet-bombing • Est. 30g'),
+        upvotes: 48,
+        weightGrams: 30,
+        timestamp: Date.now() - 1000 * 60 * 60 * 28
+      },
+      {
+        id: 'seed-5',
+        company: 'WeBuyVintage Roadshow',
+        category: 'Events & Shows',
+        area: 'DL1',
+        comment: 'Fake "official notice" style card trying to look like an urgent delivery slip. Pure doormat clutter.',
+        image: createFlyerArtwork('#291D2B', '#F59E0B', 'VALUATION ROADSHOW', 'BRING YOUR ANTIQUES', 'Heavy Card Mailer • Darlington & North', 'Designed to look like a missed parcel card • Est. 25g'),
+        upvotes: 29,
+        weightGrams: 25,
+        timestamp: Date.now() - 1000 * 60 * 60 * 42
+      },
+      {
+        id: 'seed-6',
+        company: 'Farmfoods',
+        category: 'Retail & Catalogues',
+        area: 'B29',
+        comment: '16-page newsprint voucher booklet pushed through the door every fortnight. Straight from the mat into the blue bin.',
+        image: createFlyerArtwork('#143622', '#FBBF24', 'SUPERMARKET VOUCHERS', 'SAVE £20 ON YOUR SHOP', '16-Page Unaddressed Booklet', 'Fortnightly mass doorstep drop • Est. 55g'),
+        upvotes: 41,
+        weightGrams: 55,
+        timestamp: Date.now() - 1000 * 60 * 60 * 55
+      }
+    ];
+
+    let entries = [];
+    let upvotedIds = new Set();
+    let currentCategoryFilter = 'ALL';
+    let currentSearchQuery = '';
+    let selectedCompressedImage = '';
+
+    // =========================================================================
+    // INITIALIZATION & STORAGE
+    // =========================================================================
+    function initApp() {
+      try {
+        const savedEntries = localStorage.getItem(STORAGE_KEY);
+        if (savedEntries) {
+          entries = JSON.parse(savedEntries);
+        } else {
+          entries = [...INITIAL_ENTRIES];
+          saveEntries();
+        }
+
+        const savedUpvotes = localStorage.getItem(UPVOTED_KEY);
+        if (savedUpvotes) {
+          upvotedIds = new Set(JSON.parse(savedUpvotes));
+        }
+      } catch (e) {
+        console.error('Storage error:', e);
+        entries = [...INITIAL_ENTRIES];
+      }
+
+      bindEvents();
+      renderAll();
+    }
+
+    function saveEntries() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      } catch (e) {
+        showToast('Storage almost full! Older local photos may need clearing.', '⚠️');
+      }
+    }
+
+    function saveUpvotes() {
+      try {
+        localStorage.setItem(UPVOTED_KEY, JSON.stringify([...upvotedIds]));
+      } catch (e) {
+        console.error('Could not save upvotes:', e);
+      }
+    }
+
+    // =========================================================================
+    // CLIENT-SIDE IMAGE COMPRESSION (Ensures smooth localStorage persistence)
+    // =========================================================================
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function (event) {
+          const img = new Image();
+          img.onload = function () {
+            const canvas = document.createElement('canvas');
+            const MAX_WIDTH = 720;
+            const MAX_HEIGHT = 720;
+            let width = img.width;
+            let height = img.height;
+
+            if (width > height) {
+              if (width > MAX_WIDTH) {
+                height = Math.round((height * MAX_WIDTH) / width);
+                width = MAX_WIDTH;
+              }
+            } else {
+              if (height > MAX_HEIGHT) {
+                width = Math.round((width * MAX_HEIGHT) / height);
+                height = MAX_HEIGHT;
+              }
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            // Export as compressed JPEG at 0.72 quality (~45KB-85KB per image)
+            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            resolve(compressedDataUrl);
+          };
+          img.onerror = reject;
+          img.src = event.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    function bindEvents() {
+      // Image Input Handler
+      const photoInput = document.getElementById('flyer-photo-input');
+      photoInput.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        try {
+          showToast('Compressing flyer photo...', '📸');
+          const compressed = await compressImageFile(file);
+          setSelectedImage(compressed);
+          showToast('Photo ready to shame!', '✅');
+        } catch (err) {
+          showToast('Could not process that image. Try another photo.', '❌');
+        }
+      });
+
+      // Form Submission
+      const reportForm = document.getElementById('report-form');
+      reportForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const companyInput = document.getElementById('company-name');
+        const categoryInput = document.getElementById('flyer-category');
+        const areaInput = document.getElementById('postcode-area');
+        const noteInput = document.getElementById('shame-note');
+
+        const company = companyInput.value.trim();
+        const category = categoryInput.value;
+        const area = areaInput.value.trim().toUpperCase() || 'UK';
+        const comment = noteInput.value.trim();
+
+        if (!selectedCompressedImage) {
+          showToast('Please snap/upload a photo (or click the sample flyer link).', '📸');
+          return;
+        }
+
+        if (!company || !comment) {
+          showToast('Please fill in the company name and shame note.', '⚠️');
+          return;
+        }
+
+        // Estimate paper weight by category
+        const weightMap = {
+          'Retail & Catalogues': 50,
+          'Trades & Home Improvement': 40,
+          'Events & Shows': 35,
+          'Takeaways & Food': 28,
+          'Estate Agents': 22,
+          'Charities & Other': 25
+        };
+
+        const newEntry = {
+          id: 'user-' + Date.now(),
+          company,
+          category,
+          area,
+          comment,
+          image: selectedCompressedImage,
+          upvotes: 1,
+          weightGrams: weightMap[category] || 30,
+          timestamp: Date.now()
+        };
+
+        entries.unshift(newEntry);
+        upvotedIds.add(newEntry.id);
+        saveEntries();
+        saveUpvotes();
+
+        // Reset form
+        reportForm.reset();
+        clearSelectedImage();
+        currentCategoryFilter = 'ALL';
+        updateFilterPillsUI();
+        renderAll();
+
+        showToast(`Shamed ${company} on the Wall!`, '🔥');
+      });
+
+      // Search Input
+      const searchInput = document.getElementById('search-input');
+      searchInput.addEventListener('input', (e) => {
+        currentSearchQuery = e.target.value.toLowerCase().trim();
+        renderFeed();
+      });
+
+      // Category Filter Pills
+      const filterPills = document.querySelectorAll('.filter-pill');
+      filterPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          currentCategoryFilter = pill.getAttribute('data-category');
+          updateFilterPillsUI();
+          renderFeed();
+        });
+      });
+    }
+
+    function setSelectedImage(dataUrl) {
+      selectedCompressedImage = dataUrl;
+      document.getElementById('upload-preview-img').src = dataUrl;
+      document.getElementById('upload-placeholder').classList.add('hidden');
+      document.getElementById('upload-preview-wrapper').classList.remove('hidden');
+    }
+
+    function clearSelectedImage(event) {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      selectedCompressedImage = '';
+      document.getElementById('flyer-photo-input').value = '';
+      document.getElementById('upload-preview-img').src = '';
+      document.getElementById('upload-placeholder').classList.remove('hidden');
+      document.getElementById('upload-preview-wrapper').classList.add('hidden');
+    }
+
+    function useSampleFlyer() {
+      const sampleImg = createFlyerArtwork(
+        '#2B1414',
+        '#F59E0B',
+        'UNSOLICITED FLYER',
+        '50% OFF LOCAL OFFER',
+        'Glossy Unaddressed Doormat Litter',
+        'Uploaded via BinMail UK Quick-Sample'
+      );
+      setSelectedImage(sampleImg);
+      const companyField = document.getElementById('company-name');
+      if (!companyField.value) {
+        companyField.value = 'Local Glossy Leaflet Co.';
+      }
+      showToast('Sample flyer loaded! Add details and post.', '📄');
+    }
+
+    function updateFilterPillsUI() {
+      document.querySelectorAll('.filter-pill').forEach((pill) => {
+        const cat = pill.getAttribute('data-category');
+        if (cat === currentCategoryFilter) {
+          pill.className = 'filter-pill active px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 text-charcoal-950 whitespace-nowrap transition';
+        } else {
+          pill.className = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-charcoal-800 text-gray-300 hover:bg-charcoal-700 whitespace-nowrap transition';
+        }
+      });
+    }
+
+    function resetFilters() {
+      currentCategoryFilter = 'ALL';
+      currentSearchQuery = '';
+      document.getElementById('search-input').value = '';
+      updateFilterPillsUI();
+      renderFeed();
+    }
+
+    // =========================================================================
+    // RENDERING: STATS, LEADERBOARD, SUGGESTIONS & FEED
+    // =========================================================================
+    function renderAll() {
+      renderStatsAndLeaderboard();
+      renderCompanySuggestions();
+      renderFeed();
+    }
+
+    function renderStatsAndLeaderboard() {
+      // Aggregate data per company (case-insensitive grouping)
+      const companyMap = new Map();
+      let totalPieces = 0;
+      let totalGrams = 0;
+
+      entries.forEach((item) => {
+        // Each upvote represents another household saying "Me too, I got this exact flyer!"
+        const householdCount = Math.max(1, item.upvotes);
+        const itemGrams = (item.weightGrams || 30) * householdCount;
+
+        totalPieces += householdCount;
+        totalGrams += itemGrams;
+
+        const key = item.company.trim().toLowerCase();
+        if (!companyMap.has(key)) {
+          companyMap.set(key, {
+            name: item.company.trim(),
+            reports: 0,
+            upvotes: 0,
+            grams: 0,
+            shameScore: 0
+          });
+        }
+
+        const record = companyMap.get(key);
+        record.reports += 1;
+        record.upvotes += item.upvotes;
+        record.grams += itemGrams;
+        // Shame Score = (Direct Photo Reports * 15) + (Community "Me Too" Bins * 3)
+        record.shameScore = record.reports * 15 + record.upvotes * 3;
+      });
+
+      // Update Hero Stats
+      document.getElementById('stat-total-reports').textContent = totalPieces.toLocaleString();
+      document.getElementById('stat-paper-wasted').textContent = (totalGrams / 1000).toFixed(1) + ' kg';
+      document.getElementById('stat-companies').textContent = companyMap.size.toLocaleString();
+
+      // Sort Top 5 Offenders
+      const sortedOffenders = Array.from(companyMap.values())
+        .sort((a, b) => b.shameScore - a.shameScore)
+        .slice(0, 5);
+
+      const leaderboardEl = document.getElementById('leaderboard-list');
+      leaderboardEl.innerHTML = sortedOffenders.map((offender, idx) => {
+        const rankColors = [
+          'bg-crimson-600 text-white border-crimson-500',
+          'bg-amber-500 text-charcoal-950 border-amber-400',
+          'bg-amber-500/30 text-amber-300 border-amber-500/40',
+          'bg-charcoal-800 text-gray-300 border-charcoal-700',
+          'bg-charcoal-800 text-gray-400 border-charcoal-700'
+        ];
+        const badgeStyle = rankColors[idx] || rankColors[4];
+        const kgWasted = (offender.grams / 1000).toFixed(2);
+
+        return `
+          <div onclick="filterByCompany('${escapeHtml(offender.name)}')" class="group cursor-pointer bg-charcoal-950/90 hover:bg-charcoal-800/90 border border-charcoal-800 hover:border-amber-500/40 rounded-xl p-3 flex items-center justify-between gap-3 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-7 h-7 rounded-lg border ${badgeStyle} font-display font-bold text-xs flex items-center justify-center shrink-0">
+                #${idx + 1}
+              </span>
+              <div class="min-w-0">
+                <p class="font-bold text-sm text-white truncate group-hover:text-amber-400 transition">${escapeHtml(offender.name)}</p>
+                <p class="text-[11px] text-gray-400">
+                  ${offender.reports} photo${offender.reports > 1 ? 's' : ''} • ${offender.upvotes} bins • ~${kgWasted}kg waste
+                </p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="font-display font-bold text-sm text-crimson-400">${offender.shameScore}</span>
+              <p class="text-[10px] uppercase tracking-wider text-gray-500">Shame Pts</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCompanySuggestions() {
+      const datalist = document.getElementById('company-suggestions');
+      const uniqueNames = [...new Set(entries.map((e) => e.company.trim()))];
+      datalist.innerHTML = uniqueNames
+        .map((name) => `<option value="${escapeHtml(name)}">`)
+        .join('');
+    }
+
+    function renderFeed() {
+      const feedEl = document.getElementById('shame-feed');
+      const emptyEl = document.getElementById('empty-feed-state');
+
+      const filtered = entries.filter((item) => {
+        const matchesCat = currentCategoryFilter === 'ALL' || item.category === currentCategoryFilter;
+        const matchesSearch =
+          !currentSearchQuery ||
+          item.company.toLowerCase().includes(currentSearchQuery) ||
+          item.area.toLowerCase().includes(currentSearchQuery) ||
+          item.comment.toLowerCase().includes(currentSearchQuery);
+        return matchesCat && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        feedEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      feedEl.innerHTML = filtered.map((item) => {
+        const isUpvoted = upvotedIds.has(item.id);
+        const timeAgo = formatTimeAgo(item.timestamp);
+
+        return `
+          <article class="bg-charcoal-900 border border-charcoal-800 hover:border-charcoal-700 rounded-2xl overflow-hidden flex flex-col justify-between shadow-lg transition">
+            <div>
+              <!-- Flyer Photo Header -->
+              <div class="relative aspect-[16/11] bg-charcoal-950 overflow-hidden group cursor-zoom-in" onclick="openImageModal('${item.id}')">
+                <img src="${item.image}" alt="Junk mail from ${escapeHtml(item.company)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                
+                <!-- Top Badges Overlay -->
+                <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
+                  <span class="px-2.5 py-1 rounded-lg bg-charcoal-950/85 backdrop-blur-md text-amber-400 border border-charcoal-700 text-[11px] font-bold">
+                    📍 ${escapeHtml(item.area)}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg bg-charcoal-950/85 backdrop-blur-md text-gray-200 border border-charcoal-700 text-[11px] font-medium">
+                    ${escapeHtml(item.category)}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Card Body -->
+              <div class="p-4">
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="font-display font-bold text-lg text-white leading-snug">${escapeHtml(item.company)}</h3>
+                  <span class="text-[11px] text-gray-500 whitespace-nowrap mt-1">${timeAgo}</span>
+                </div>
+                <p class="text-sm text-gray-300 mt-2 leading-relaxed">
+                  "${escapeHtml(item.comment)}"
+                </p>
+              </div>
+            </div>
+
+            <!-- Card Footer Actions -->
+            <div class="px-4 py-3 bg-charcoal-950/60 border-t border-charcoal-800/80 flex items-center justify-between gap-2">
+              <span class="text-xs text-gray-400">
+                Est. <strong class="text-gray-200">${item.weightGrams || 30}g</strong> paper
+              </span>
+
+              <button onclick="toggleUpvote('${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition active:scale-95 ${
+                isUpvoted
+                  ? 'bg-crimson-600 text-white shadow-md shadow-crimson-600/25'
+                  : 'bg-charcoal-800 hover:bg-charcoal-700 text-gray-200 border border-charcoal-700'
+              }">
+                <span>🗑️</span>
+                <span>Me Too / Bin It</span>
+                <span class="px-1.5 py-0.5 rounded bg-black/25 text-[11px]">${item.upvotes}</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // INTERACTIONS & MODALS
+    // =========================================================================
+    function toggleUpvote(id) {
+      const entry = entries.find((item) => item.id === id);
+      if (!entry) return;
+
+      if (upvotedIds.has(id)) {
+        upvotedIds.delete(id);
+        entry.upvotes = Math.max(0, entry.upvotes - 1);
+      } else {
+        upvotedIds.add(id);
+        entry.upvotes += 1;
+        showToast(`Added +1 to ${entry.company}'s Shame Score!`, '🗑️');
+      }
+
+      saveEntries();
+      saveUpvotes();
+      renderAll();
+    }
+
+    function filterByCompany(companyName) {
+      currentSearchQuery = companyName.toLowerCase();
+      document.getElementById('search-input').value = companyName;
+      renderFeed();
+      document.getElementById('shame-feed').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function scrollToReport() {
+      document.getElementById('report-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => {
+        document.getElementById('company-name').focus();
+      }, 400);
+    }
+
+    function openOptOutModal() {
+      const modal = document.getElementById('optout-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeOptOutModal() {
+      const modal = document.getElementById('optout-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openImageModal(id) {
+      const entry = entries.find((e) => e.id === id);
+      if (!entry) return;
+      document.getElementById('lightbox-img').src = entry.image;
+      document.getElementById('lightbox-caption').textContent = `${entry.company} (${entry.area}) — "${entry.comment}"`;
+      const modal = document.getElementById('image-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeImageModal() {
+      const modal = document.getElementById('image-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function resetDemoData() {
+      entries = [...INITIAL_ENTRIES];
+      upvotedIds.clear();
+      saveEntries();
+      saveUpvotes();
+      resetFilters();
+      renderAll();
+      showToast('Demo Wall of Shame restored.', '🔄');
+    }
+
+    // Clipboard helper using execCommand fallback for iframe compatibility
+    function copyText(text, successMsg) {
+      const tempInput = document.createElement('input');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, '📋');
+      } catch (err) {
+        showToast('Could not copy automatically: ' + text, 'ℹ️');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // Toast Notification Helper
+    let toastTimeout;
+    function showToast(message, icon = '🗑️') {
+      const container = document.getElementById('toast-container');
+      document.getElementById('toast-message').textContent = message;
+      document.getElementById('toast-icon').textContent = icon;
+
+      container.classList.remove('opacity-0', 'translate-y-4');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        container.classList.add('opacity-0', 'translate-y-4');
+      }, 3200);
+    }
+
+    // Utility: Relative timestamps
+    function formatTimeAgo(timestamp) {
+      const seconds = Math.floor((Date.now() - timestamp) / 1000);
+      if (seconds < 60) return 'Just now';
+      const minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return `${minutes}m ago`;
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return `${hours}h ago`;
+      const days = Math.floor(hours / 24);
+      return `${days}d ago`;
+    }
+
+    // Utility: Prevent XSS in user-submitted text
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Start app on load
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
